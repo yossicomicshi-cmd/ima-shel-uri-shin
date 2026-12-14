@@ -1,0 +1,278 @@
+* {
+    box-sizing: border-box;
+}
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #111;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    user-select: none;
+}
+#gameWrapper {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+.hud-box {
+    position: absolute;
+    background: rgba(14, 16, 18, 0.84);
+    backdrop-filter: blur(4px);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    z-index: 10;
+}
+
+#topCenterHud {
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 9px 18px;
+    font-size: 14.5px;
+    white-space: nowrap;
+}
+.stat span {
+    font-weight: bold;
+    color: #ffd700;
+}
+#muteBtn {
+    background: #2c3e50;
+    color: #fff;
+    border: 1px solid #555;
+    padding: 4px 10px;
+    font-size: 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin: 0;
+}
+#muteBtn:hover {
+    background: #34495e;
+}
+
+#topRightControls {
+    top: 124px;
+    right: 14px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: #ddd;
+    min-width: 210px;
+}
+#topRightControls .controls-title {
+    font-weight: bold;
+    color: #f1c40f;
+    font-size: 13.5px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 3px;
+}
+.key-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-weight: bold;
+    color: #fff;
+    font-size: 11.5px;
+}
+
+#bottomLeftHp {
+    bottom: 16px;
+    left: 16px;
+    padding: 11px 16px;
+    min-width: 215px;
+    direction: ltr;
+}
+.hp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-weight: bold;
+    font-size: 15px;
+}
+.hp-label {
+    direction: rtl;
+    color: #fff;
+}
+.hp-bar-bg {
+    width: 100%;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+#hpBarFill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #27ae60, #2ecc71);
+    transition: width 0.18s ease, background 0.2s ease;
+}
+
+#bottomCenterInventory {
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+}
+.inv-slot {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+.inv-icon {
+    font-size: 18px;
+}
+.inv-details {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+.inv-name {
+    font-size: 11px;
+    color: #aaa;
+}
+.inv-val {
+    font-weight: bold;
+    font-size: 13.5px;
+    color: #ffd700;
+}
+
+#merchantModal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 470px;
+    max-width: 92vw;
+    background: rgba(24, 18, 14, 0.96);
+    border: 3px solid #d4a359;
+    border-radius: 14px;
+    padding: 20px 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.9);
+    display: none;
+    z-index: 20;
+}
+#merchantModal h2 {
+    margin: 0 0 5px 0;
+    color: #f1c40f;
+    text-align: center;
+    font-size: 21px;
+}
+#merchantSub {
+    text-align: center;
+    color: #ccc;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+}
+.shop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid #4a3728;
+    border-radius: 10px;
+    padding: 9px 13px;
+    margin-bottom: 9px;
+}
+.shop-info h4 {
+    margin: 0 0 2px 0;
+    font-size: 15px;
+    color: #fff;
+}
+.shop-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #bbb;
+}
+.buy-btn {
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 7px 13px;
+    font-size: 13.5px;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 105px;
+}
+.buy-btn.sell-stone {
+    background: #2980b9;
+}
+.buy-btn.sell-stone:hover:not(:disabled) {
+    background: #3498db;
+}
+.buy-btn:hover:not(:disabled) {
+    background: #2ecc71;
+}
+.buy-btn:disabled {
+    background: #555;
+    color: #999;
+    cursor: not-allowed;
+}
+#closeMerchantBtn {
+    width: 100%;
+    margin-top: 6px;
+    background: #c0392b;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 14.5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+#closeMerchantBtn:hover {
+    background: #e74c3c;
+}
+
+#gameOver {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.92);
+    padding: 40px;
+    border-radius: 15px;
+    text-align: center;
+    border: 2px solid #e74c3c;
+    display: none;
+    z-index: 25;
+}
+#gameOver button {
+    background: #27ae60;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    font-size: 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+#gameOver button:hover { background: #2ecc71; }
