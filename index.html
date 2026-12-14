@@ -3,15 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>רועה הלילה | Night Watch</title>
+    <title>רועה הלילה 3D | Night Watch First-Person</title>
     <link rel="stylesheet" href="css/style.css">
+    <!-- טעינת מנוע תלת-ממד Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
     <div id="gameWrapper">
-        <canvas id="gameCanvas"></canvas>
+        <!-- קנבס תלת-ממד -->
+        <div id="threeContainer"></div>
 
-        <!-- למעלה במרכז: הפרטים האחרים -->
+        <!-- כוונת במרכז המסך (מבט מגוף ראשון) -->
+        <div id="crosshair">+</div>
+        <div id="interactHint"></div>
+
+        <!-- מסך פתיחה / נעילת עכבר -->
+        <div id="startOverlay">
+            <div class="start-card">
+                <h1>🌲 רועה הלילה 3D 🐑</h1>
+                <p>הגן על העדר שלך ביער תלת-ממדי מנקודת מבט של הרועה!</p>
+                <div class="controls-grid">
+                    <div><b>WASD / חצים:</b> הליכה ביער</div>
+                    <div><b>עכבר:</b> מבט לכל הכיוונים</div>
+                    <div><b>קליק שמאלי / Space:</b> כריתה / חציבה / תקיפה</div>
+                    <div><b>C:</b> יצירת חרב (10 🪵)</div>
+                    <div><b>F / G:</b> בניית גדר עץ (3 🪵) / אבן (3 🪨)</div>
+                    <div><b>V:</b> מלכודת קוצים (3 🪨 + 2 🪵)</div>
+                    <div><b>T:</b> הצבת לפיד (5 🪵)</div>
+                    <div><b>E:</b> מדורה / קטיף פירות יער / תיבה / סוחר</div>
+                </div>
+                <button id="playBtn">לחץ כדי להיכנס ליער (גוף ראשון)</button>
+            </div>
+        </div>
+
+        <!-- למעלה במרכז: סטטוס -->
         <div id="topCenterHud" class="hud-box">
             <div class="stat">שלב: <span id="phaseText">יום 1</span></div>
             <div class="stat">זמן: <span id="timerText">30</span></div>
@@ -21,21 +47,13 @@
             <button id="muteBtn" onclick="toggleMute()" title="השתק / הפעל צלילים">🔊</button>
         </div>
 
-        <!-- למעלה מימין: הסברים על תנועה ופעולות -->
-        <div id="topRightControls" class="hud-box">
-            <div class="controls-title">🎮 מקשים ותנועה</div>
-            <div><span class="key-badge">WASD</span> / <span class="key-badge">חצים</span> תנועה</div>
-            <div><span class="key-badge">SPACE</span> כריתה / חציבה</div>
-            <div><span class="key-badge">C</span> יצירת חרב (10 🪵 · 3 שימושים)</div>
-            <div><span class="key-badge">X</span> תקיפה בחרב</div>
-            <div><span class="key-badge">F</span> גדר עץ (3 🪵)</div>
-            <div><span class="key-badge">G</span> גדר אבן (3 🪨)</div>
-            <div><span class="key-badge">V</span> מלכודת קוצים (3 🪨 + 2 🪵)</div>
-            <div><span class="key-badge">T</span> הצבת לפיד (5 🪵)</div>
-            <div><span class="key-badge">E</span> מדורה (2 🪵) / תיבה / שיח / סוחר</div>
+        <!-- התראת לילה מיוחד -->
+        <div id="nightBannerBox">
+            <h3 id="nightBannerTitle"></h3>
+            <p id="nightBannerSub"></p>
         </div>
 
-        <!-- למטה משמאל: מדד החיים -->
+        <!-- למטה משמאל: מד חיים -->
         <div id="bottomLeftHp" class="hud-box">
             <div class="hp-header">
                 <span class="hp-label">❤️ מד חיים</span>
@@ -46,7 +64,7 @@
             </div>
         </div>
 
-        <!-- למטה באמצע: החפצים שלך -->
+        <!-- למטה באמצע: תיק ציוד -->
         <div id="bottomCenterInventory" class="hud-box">
             <div class="inv-slot">
                 <span class="inv-icon">🪵</span>
@@ -109,7 +127,7 @@
             <div class="shop-item">
                 <div class="shop-info">
                     <h4 id="itemFlashTitle">🔦 פנס משודרג (רמה 1)</h4>
-                    <p id="itemFlashDesc">מרחיב ומאריך את אלומת האור ומסנוור זאבים חזק יותר</p>
+                    <p id="itemFlashDesc">מאיר למרחק גדול יותר ומסנוור זאבים חזק יותר</p>
                 </div>
                 <button class="buy-btn" id="buyFlashBtn" onclick="buyUpgrade('flashlight')">8 🧶</button>
             </div>
@@ -117,7 +135,7 @@
             <div class="shop-item">
                 <div class="shop-info">
                     <h4 id="itemBootsTitle">👢 מגפי סייר (רמה 1)</h4>
-                    <p id="itemBootsDesc">מגבירים את מהירות הריצה שלך ביער (+15%)</p>
+                    <p id="itemBootsDesc">מגבירים את מהירות הריצה שלך ביער (+18%)</p>
                 </div>
                 <button class="buy-btn" id="buyBootsBtn" onclick="buyUpgrade('boots')">7 🧶</button>
             </div>
@@ -130,7 +148,7 @@
                 <button class="buy-btn" id="buyPotionBtn" onclick="buyUpgrade('potion')">4 🧶</button>
             </div>
 
-            <button id="closeMerchantBtn" onclick="closeMerchantShop()">סגור חנות (E / ESC)</button>
+            <button id="closeMerchantBtn" onclick="closeMerchantShop()">סגור חנות (ESC)</button>
         </div>
 
         <!-- מסך סיום משחק -->
@@ -143,12 +161,6 @@
 
     <script src="js/config.js"></script>
     <script src="js/audio.js"></script>
-    <script src="js/particles.js"></script>
-    <script src="js/world.js"></script>
-    <script src="js/actions.js"></script>
-    <script src="js/update.js"></script>
-    <script src="js/render-environment.js"></script>
-    <script src="js/render-entities.js"></script>
-    <script src="js/main.js"></script>
+    <script src="js/game3d.js"></script>
 </body>
 </html>

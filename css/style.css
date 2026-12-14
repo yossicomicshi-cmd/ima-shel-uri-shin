@@ -6,28 +6,107 @@ html, body {
     padding: 0;
     width: 100%;
     height: 100%;
-    background-color: #111;
+    background-color: #0b130e;
     color: #fff;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     overflow: hidden;
     user-select: none;
 }
-#gameWrapper {
+#gameWrapper, #threeContainer {
     position: relative;
     width: 100vw;
     height: 100vh;
     overflow: hidden;
 }
-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    cursor: crosshair;
+
+/* כוונת במרכז המסך */
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 24px;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.78);
+    text-shadow: 0 0 4px #000;
+    pointer-events: none;
+    z-index: 8;
+}
+
+#interactHint {
+    position: absolute;
+    top: 55%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.75);
+    color: #f1c40f;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    pointer-events: none;
+    display: none;
+    z-index: 9;
+}
+
+/* מסך פתיחה והסבר שליטה */
+#startOverlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 14, 10, 0.82);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+}
+.start-card {
+    background: rgba(20, 26, 22, 0.96);
+    border: 2px solid #f1c40f;
+    border-radius: 16px;
+    padding: 28px 34px;
+    max-width: 540px;
+    text-align: center;
+    box-shadow: 0 15px 45px rgba(0,0,0,0.85);
+}
+.start-card h1 {
+    margin: 0 0 8px 0;
+    color: #f1c40f;
+    font-size: 28px;
+}
+.start-card p {
+    color: #ddd;
+    margin-bottom: 18px;
+}
+.controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    text-align: right;
+    background: rgba(255,255,255,0.06);
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-bottom: 20px;
+}
+#playBtn {
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    padding: 13px 28px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+}
+#playBtn:hover {
+    background: #2ecc71;
 }
 
 .hud-box {
     position: absolute;
-    background: rgba(14, 16, 18, 0.84);
+    background: rgba(14, 16, 18, 0.82);
     backdrop-filter: blur(4px);
     border: 1.5px solid rgba(255, 255, 255, 0.16);
     border-radius: 12px;
@@ -58,38 +137,29 @@ canvas {
     font-size: 15px;
     border-radius: 7px;
     cursor: pointer;
-    margin: 0;
-}
-#muteBtn:hover {
-    background: #34495e;
 }
 
-#topRightControls {
-    top: 124px;
-    right: 14px;
-    padding: 10px 14px;
-    font-size: 12.5px;
-    line-height: 1.65;
-    color: #ddd;
-    min-width: 210px;
+#nightBannerBox {
+    position: absolute;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 12, 16, 0.88);
+    border: 2px solid #f1c40f;
+    border-radius: 12px;
+    padding: 10px 26px;
+    text-align: center;
+    display: none;
+    z-index: 11;
 }
-#topRightControls .controls-title {
-    font-weight: bold;
-    color: #f1c40f;
+#nightBannerBox h3 {
+    margin: 0 0 3px 0;
+    font-size: 19px;
+}
+#nightBannerBox p {
+    margin: 0;
     font-size: 13.5px;
-    margin-bottom: 4px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    padding-bottom: 3px;
-}
-.key-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 4px;
-    padding: 0 5px;
-    font-weight: bold;
-    color: #fff;
-    font-size: 11.5px;
+    color: #eee;
 }
 
 #bottomLeftHp {
@@ -146,23 +216,10 @@ canvas {
     font-size: 14px;
     white-space: nowrap;
 }
-.inv-icon {
-    font-size: 18px;
-}
-.inv-details {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.2;
-}
-.inv-name {
-    font-size: 11px;
-    color: #aaa;
-}
-.inv-val {
-    font-weight: bold;
-    font-size: 13.5px;
-    color: #ffd700;
-}
+.inv-icon { font-size: 18px; }
+.inv-details { display: flex; flex-direction: column; line-height: 1.2; }
+.inv-name { font-size: 11px; color: #aaa; }
+.inv-val { font-weight: bold; font-size: 13.5px; color: #ffd700; }
 
 #merchantModal {
     position: absolute;
@@ -179,18 +236,8 @@ canvas {
     display: none;
     z-index: 20;
 }
-#merchantModal h2 {
-    margin: 0 0 5px 0;
-    color: #f1c40f;
-    text-align: center;
-    font-size: 21px;
-}
-#merchantSub {
-    text-align: center;
-    color: #ccc;
-    font-size: 13.5px;
-    margin-bottom: 14px;
-}
+#merchantModal h2 { margin: 0 0 5px 0; color: #f1c40f; text-align: center; font-size: 21px; }
+#merchantSub { text-align: center; color: #ccc; font-size: 13.5px; margin-bottom: 14px; }
 .shop-item {
     display: flex;
     align-items: center;
@@ -201,16 +248,8 @@ canvas {
     padding: 9px 13px;
     margin-bottom: 9px;
 }
-.shop-info h4 {
-    margin: 0 0 2px 0;
-    font-size: 15px;
-    color: #fff;
-}
-.shop-info p {
-    margin: 0;
-    font-size: 12px;
-    color: #bbb;
-}
+.shop-info h4 { margin: 0 0 2px 0; font-size: 15px; color: #fff; }
+.shop-info p { margin: 0; font-size: 12px; color: #bbb; }
 .buy-btn {
     background: #27ae60;
     color: #fff;
@@ -222,20 +261,8 @@ canvas {
     cursor: pointer;
     min-width: 105px;
 }
-.buy-btn.sell-stone {
-    background: #2980b9;
-}
-.buy-btn.sell-stone:hover:not(:disabled) {
-    background: #3498db;
-}
-.buy-btn:hover:not(:disabled) {
-    background: #2ecc71;
-}
-.buy-btn:disabled {
-    background: #555;
-    color: #999;
-    cursor: not-allowed;
-}
+.buy-btn.sell-stone { background: #2980b9; }
+.buy-btn:disabled { background: #555; color: #999; cursor: not-allowed; }
 #closeMerchantBtn {
     width: 100%;
     margin-top: 6px;
@@ -247,9 +274,6 @@ canvas {
     font-size: 14.5px;
     font-weight: bold;
     cursor: pointer;
-}
-#closeMerchantBtn:hover {
-    background: #e74c3c;
 }
 
 #gameOver {
@@ -275,4 +299,3 @@ canvas {
     cursor: pointer;
     margin-top: 15px;
 }
-#gameOver button:hover { background: #2ecc71; }
