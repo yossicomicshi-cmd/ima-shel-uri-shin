@@ -2,7 +2,7 @@
 const container = document.getElementById('threeContainer');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.FogExp2(0x87ceeb, 0.014);
+scene.fog = new THREE.FogExp2(0x87ceeb, 0.013);
 
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 180);
 camera.rotation.order = 'YXZ';
@@ -15,7 +15,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
 // תאורה סביבתית ושמש/ירח
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.68);
 scene.add(ambientLight);
 
 const sunLight = new THREE.DirectionalLight(0xfff5d6, 0.9);
@@ -86,9 +86,9 @@ campfireLight.position.set(homeCampfire.x, 1.8, homeCampfire.z);
 homeGroup.add(campfireLight);
 let flameMesh = null;
 let merchantMeshGroup = null;
+let gameStarted = false;
 
 function buildHomeBase3D() {
-    // מדורה
     const logGeo = new THREE.CylinderGeometry(0.14, 0.14, 1.5, 6);
     const logMat = new THREE.MeshStandardMaterial({ color: 0x5d4037 });
     for (let i = 0; i < 4; i++) {
@@ -106,7 +106,6 @@ function buildHomeBase3D() {
     flameMesh.position.set(homeCampfire.x, 0.85, homeCampfire.z);
     homeGroup.add(flameMesh);
 
-    // טבעת אבנים סביב המדורה
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0x7f8c8d });
     for (let i = 0; i < 10; i++) {
         const ang = (i / 10) * Math.PI * 2;
@@ -115,7 +114,6 @@ function buildHomeBase3D() {
         homeGroup.add(st);
     }
 
-    // האסם של העדר
     const barnBody = new THREE.Mesh(
         new THREE.BoxGeometry(5.5, 3.6, 4.5),
         new THREE.MeshStandardMaterial({ color: 0xa93226 })
@@ -132,7 +130,6 @@ function buildHomeBase3D() {
     barnRoof.rotation.y = Math.PI / 4;
     homeGroup.add(barnRoof);
 
-    // עגלת הסוחר הנודד
     merchantMeshGroup = new THREE.Group();
     const cartBox = new THREE.Mesh(
         new THREE.BoxGeometry(3.4, 1.6, 2.2),
@@ -168,7 +165,6 @@ function buildHomeBase3D() {
     homeGroup.add(merchantMeshGroup);
 }
 
-// בניית מודלים תלת-ממדיים לאובייקטים
 function createTreeMesh(scale) {
     const g = new THREE.Group();
     const trunk = new THREE.Mesh(
@@ -265,7 +261,6 @@ function createWolfMesh(isAlpha) {
     head.position.set(0, 1.05 * sc, 0.85 * sc);
     g.add(head);
 
-    // עיניים אדומות זוהרות בחושך
     const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
     const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08 * sc), eyeMat);
     const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.08 * sc), eyeMat);
@@ -402,7 +397,6 @@ function getCurrentSectorData() {
     return generateSector(currentSector.x, currentSector.y);
 }
 
-// סנכרון עצמי הסצנה של האזור הנוכחי לתלת-ממד
 function rebuildSectorVisuals() {
     while (sectorGroup.children.length > 0) {
         sectorGroup.remove(sectorGroup.children[0]);
@@ -511,7 +505,6 @@ function initHomeSheep() {
     }
 }
 
-// הודעה על המסך
 let hintTimeout = null;
 function showHint(text) {
     const el = document.getElementById('interactHint');
@@ -524,7 +517,7 @@ function showHint(text) {
 // חנות הסוחר
 function openMerchantShop() {
     isShopOpen = true;
-    document.exitPointerLock();
+    if (document.pointerLockElement) document.exitPointerLock();
     updateMerchantUI();
     document.getElementById('merchantModal').style.display = 'block';
 }
@@ -532,7 +525,9 @@ function openMerchantShop() {
 function closeMerchantShop() {
     isShopOpen = false;
     document.getElementById('merchantModal').style.display = 'none';
-    if (gameRunning) container.requestPointerLock();
+    if (gameRunning && container.requestPointerLock) {
+        try { container.requestPointerLock(); } catch (e) {}
+    }
 }
 
 function updateMerchantUI() {
@@ -628,7 +623,6 @@ function buyUpgrade(type) {
     updateMerchantUI();
 }
 
-// פעולות שחקן בגוף ראשון
 function getForwardVector() {
     return new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)).normalize();
 }
@@ -652,7 +646,6 @@ function primaryAction() {
     const sec = getCurrentSectorData();
     const fwd = getForwardVector();
 
-    // אם יש חרב ומכוונים לזאב או נחש קרוב – תקיפה!
     if (player.swordUses > 0 && player.swingTimer <= 0) {
         let attacked = false;
         player.swingTimer = 0.28;
@@ -710,7 +703,6 @@ function primaryAction() {
         }
     }
 
-    // כריתת עץ מול השחקן
     for (let i = sec.trees.length - 1; i >= 0; i--) {
         const t = sec.trees[i];
         const toT = new THREE.Vector3(t.x - player.x, 0, t.z - player.z);
@@ -730,7 +722,6 @@ function primaryAction() {
         }
     }
 
-    // חציבת אבן מול השחקן
     for (let i = sec.rocks.length - 1; i >= 0; i--) {
         const r = sec.rocks[i];
         const toR = new THREE.Vector3(r.x - player.x, 0, r.z - player.z);
@@ -758,16 +749,14 @@ function buildFence(type) {
     if (type === 'wood') {
         if (wood < 3) { showHint('צריך 3 🪵 לגדר עץ'); return; }
         wood -= 3;
-        const f = { x: bx, z: bz, hp: 5, type: 'wood', rotY: player.yaw };
-        sec.fences.push(f);
+        sec.fences.push({ x: bx, z: bz, hp: 5, type: 'wood', rotY: player.yaw });
         playSound('build');
         rebuildSectorVisuals();
         showHint('נבנתה גדר עץ');
     } else {
         if (stone < 3) { showHint('צריך 3 🪨 לגדר אבן'); return; }
         stone -= 3;
-        const f = { x: bx, z: bz, hp: 14, type: 'stone', rotY: player.yaw };
-        sec.fences.push(f);
+        sec.fences.push({ x: bx, z: bz, hp: 14, type: 'stone', rotY: player.yaw });
         playSound('build');
         rebuildSectorVisuals();
         showHint('נבנתה גדר אבן!');
@@ -797,7 +786,6 @@ function placeTorch() {
 function interact() {
     const sec = getCurrentSectorData();
 
-    // סוחר
     if (currentSector.x === 0 && currentSector.y === 0 && isMerchantHere()) {
         if (Math.hypot(player.x - merchantSpot.x, player.z - merchantSpot.z) < 6.5) {
             openMerchantShop();
@@ -805,7 +793,6 @@ function interact() {
         }
     }
 
-    // מדורה
     if (currentSector.x === 0 && currentSector.y === 0) {
         if (Math.hypot(player.x - homeCampfire.x, player.z - homeCampfire.z) < 5.0) {
             if (wood >= 2 && campfireFuel < 100) {
@@ -820,7 +807,6 @@ function interact() {
         }
     }
 
-    // שיח פירות יער
     for (let b of sec.berryBushes) {
         if (b.hasBerries && Math.hypot(player.x - b.x, player.z - b.z) < 4.0) {
             if (player.hp >= player.maxHp) {
@@ -837,7 +823,6 @@ function interact() {
         }
     }
 
-    // תיבת אוצר
     for (let c of sec.chests) {
         if (!c.opened && Math.hypot(player.x - c.x, player.z - c.z) < 4.2) {
             if (c.guarded) {
@@ -872,27 +857,66 @@ function interact() {
     }
 }
 
-// אירועי שליטה ועכבר (Pointer Lock)
-document.getElementById('playBtn').addEventListener('click', () => {
+// הפעלת המשחק בלחיצה על הכפתור הירוק (עובד תמיד, גם בלי Pointer Lock!)
+function startGameNow() {
     initAudio();
-    container.requestPointerLock();
-});
+    gameStarted = true;
+    document.getElementById('startOverlay').style.display = 'none';
+    if (container.requestPointerLock) {
+        try {
+            const promise = container.requestPointerLock();
+            if (promise && promise.catch) promise.catch(() => {});
+        } catch (e) {}
+    }
+}
+
+const playBtnEl = document.getElementById('playBtn');
+if (playBtnEl) {
+    playBtnEl.addEventListener('click', startGameNow);
+}
 
 document.addEventListener('pointerlockchange', () => {
     isPointerLocked = (document.pointerLockElement === container);
-    document.getElementById('startOverlay').style.display = (isPointerLocked || isShopOpen || !gameRunning) ? 'none' : 'flex';
+});
+
+// סיבוב מבט עם העכבר (גם ב-Pointer Lock וגם בגרירת עכבר רגילה כגיבוי)
+let isMouseDragging = false;
+let lastMouseX = 0, lastMouseY = 0;
+
+document.addEventListener('mousedown', e => {
+    if (!gameStarted || isShopOpen || !gameRunning) return;
+    if (e.target.closest('#merchantModal') || e.target.closest('#muteBtn')) return;
+
+    if (!isPointerLocked && container.requestPointerLock) {
+        try {
+            const p = container.requestPointerLock();
+            if (p && p.catch) p.catch(() => {});
+        } catch (err) {}
+    }
+    isMouseDragging = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    if (e.button === 0) primaryAction();
+});
+
+document.addEventListener('mouseup', () => {
+    isMouseDragging = false;
 });
 
 document.addEventListener('mousemove', e => {
-    if (!isPointerLocked || isShopOpen || !gameRunning) return;
-    player.yaw -= e.movementX * 0.0023;
-    player.pitch -= e.movementY * 0.0021;
+    if (!gameStarted || isShopOpen || !gameRunning) return;
+    if (isPointerLocked) {
+        player.yaw -= e.movementX * 0.0023;
+        player.pitch -= e.movementY * 0.0021;
+    } else if (isMouseDragging) {
+        const dx = e.clientX - lastMouseX;
+        const dy = e.clientY - lastMouseY;
+        player.yaw -= dx * 0.004;
+        player.pitch -= dy * 0.0035;
+        lastMouseX = e.clientX;
+        lastMouseY = e.clientY;
+    }
     player.pitch = Math.max(-Math.PI / 2.3, Math.min(Math.PI / 2.3, player.pitch));
-});
-
-window.addEventListener('mousedown', e => {
-    if (!isPointerLocked || isShopOpen || !gameRunning) return;
-    if (e.button === 0) primaryAction();
 });
 
 window.addEventListener('keydown', e => {
@@ -903,7 +927,7 @@ window.addEventListener('keydown', e => {
         closeMerchantShop();
         return;
     }
-    if (!isPointerLocked || isShopOpen || !gameRunning) return;
+    if (!gameStarted || isShopOpen || !gameRunning) return;
 
     if (k === ' ' || e.code === 'Space') { e.preventDefault(); primaryAction(); }
     if (k === 'c' || e.code === 'KeyC') craftSword();
@@ -924,7 +948,6 @@ window.addEventListener('resize', () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// מעבר בין אזורים ביער
 function checkSectorTransition() {
     let moved = false;
     if (player.x < -SECTOR_HALF && currentSector.x > MIN_SECTOR) {
@@ -961,7 +984,6 @@ function checkSectorTransition() {
     }
 }
 
-// לולאת עדכון
 function startNightEvent() {
     const bannerBox = document.getElementById('nightBannerBox');
     const bTitle = document.getElementById('nightBannerTitle');
@@ -1032,6 +1054,13 @@ function spawnNightWolves() {
 function updateGame(dt) {
     if (!gameRunning || isShopOpen) return;
 
+    // גם לפני לחיצה על התחל, נעדכן מצלמה כדי שיראו את היער ברקע
+    if (!gameStarted) {
+        camera.position.set(player.x, player.y, player.z);
+        camera.lookAt(0, 1.5, 0);
+        return;
+    }
+
     phaseTimer -= dt;
     if (nightBannerTimer > 0) {
         nightBannerTimer -= dt;
@@ -1041,7 +1070,6 @@ function updateGame(dt) {
     campfireFuel = Math.max(0, campfireFuel - (isNight ? 1.5 : 0.6) * dt);
     const sec = getCurrentSectorData();
 
-    // מעבר יום / לילה
     if (phaseTimer <= 0) {
         if (!isNight) {
             isNight = true;
@@ -1059,7 +1087,6 @@ function updateGame(dt) {
         }
     }
 
-    // תאורת שמיים וערפל יום/לילה
     const targetSky = isNight ? (nightEvent === 'bloodMoon' ? 0x1a0808 : 0x060a12) : 0x87ceeb;
     scene.background.lerp(new THREE.Color(targetSky), 0.05);
     scene.fog.color.copy(scene.background);
@@ -1067,7 +1094,6 @@ function updateGame(dt) {
     ambientLight.intensity = isNight ? 0.14 : 0.68;
     sunLight.intensity = isNight ? 0.08 : 0.9;
 
-    // פנס ביד
     if (isNight) {
         flashlight.intensity = 2.6 + player.flashlightLevel * 0.8;
         flashlight.distance = 24 + player.flashlightLevel * 8;
@@ -1076,7 +1102,6 @@ function updateGame(dt) {
         flashlight.intensity = 0;
     }
 
-    // מדורה וסוחר
     if (flameMesh) {
         flameMesh.visible = campfireFuel > 0;
         const sc = 0.4 + (campfireFuel / 100) * 0.9 + Math.sin(frameCount * 0.25) * 0.08;
@@ -1085,7 +1110,6 @@ function updateGame(dt) {
     }
     if (merchantMeshGroup) merchantMeshGroup.visible = isMerchantHere();
 
-    // עדכון חרב ביד
     handSwordGroup.visible = player.swordUses > 0;
     if (player.swordLevel === 1) bladeMat.color.setHex(0xd2b48c);
     else if (player.swordLevel === 2) bladeMat.color.setHex(0xbdc3c7);
@@ -1098,7 +1122,10 @@ function updateGame(dt) {
         handSwordGroup.rotation.x = 0.25;
     }
 
-    // תנועת שחקן
+    // תנועה + סיבוב מצלמה גם עם מקשי Q / Z כגיבוי לעכבר
+    if (keys['q']) player.yaw += 2.2 * dt;
+    if (keys['z']) player.yaw -= 2.2 * dt;
+
     if (player.hurtTimer > 0) player.hurtTimer -= dt;
     let moveF = 0, moveR = 0;
     if (keys['w'] || keys['arrowup']) moveF += 1;
@@ -1127,7 +1154,6 @@ function updateGame(dt) {
     if (currentSector.y === MIN_SECTOR) player.z = Math.max(-SECTOR_HALF + 1, player.z);
     if (currentSector.y === MAX_SECTOR) player.z = Math.min(SECTOR_HALF - 1, player.z);
 
-    // התנגשות בעצים וסלעים
     [...sec.trees, ...sec.rocks].forEach(obj => {
         const d = Math.hypot(player.x - obj.x, player.z - obj.z);
         const minD = player.radius + obj.radius;
@@ -1143,7 +1169,6 @@ function updateGame(dt) {
     camera.rotation.y = player.yaw;
     camera.rotation.x = player.pitch;
 
-    // איסוף כבשים אבודות
     for (let i = sec.lostSheep.length - 1; i >= 0; i--) {
         const ls = sec.lostSheep[i];
         if (Math.hypot(player.x - ls.x, player.z - ls.z) < 2.8) {
@@ -1157,7 +1182,6 @@ function updateGame(dt) {
         }
     }
 
-    // עדכון שיחי פירות יער
     sec.berryBushes.forEach(b => {
         if (!b.hasBerries) {
             b.regrowTimer -= dt;
@@ -1168,7 +1192,6 @@ function updateGame(dt) {
         }
     });
 
-    // עדכון כבשים בבית
     sheepGroup.visible = (currentSector.x === 0 && currentSector.y === 0) || followingSheep.length > 0;
     if (currentSector.x === 0 && currentSector.y === 0) {
         sheep.forEach(s => {
@@ -1206,7 +1229,6 @@ function updateGame(dt) {
         sheep.forEach(s => { s.mesh.visible = false; });
     }
 
-    // כבשים שעוקבות אחרי השחקן
     followingSheep.forEach((fs, idx) => {
         fs.mesh.visible = true;
         const target = idx === 0 ? player : followingSheep[idx - 1];
@@ -1220,7 +1242,6 @@ function updateGame(dt) {
         fs.mesh.position.set(fs.x, 0, fs.z);
     });
 
-    // נחשים
     sec.snakes.forEach(sn => {
         sn.phase += dt * 7;
         if (sn.attackCooldown > 0) sn.attackCooldown -= dt;
@@ -1247,7 +1268,6 @@ function updateGame(dt) {
         }
     });
 
-    // זאבים בלילה
     if (isNight) {
         const fwd = getForwardVector();
         const stunRange = 16 + player.flashlightLevel * 5;
@@ -1258,7 +1278,6 @@ function updateGame(dt) {
             const distP = toW.length();
             const dirToW = toW.clone().normalize();
 
-            // סנוור פנס
             if (distP < stunRange && dirToW.dot(fwd) > 0.78) {
                 w.x += dirToW.x * (w.isAlpha ? 3.2 : 6.0) * dt;
                 w.z += dirToW.z * (w.isAlpha ? 3.2 : 6.0) * dt;
@@ -1266,7 +1285,6 @@ function updateGame(dt) {
                 continue;
             }
 
-            // יעד תקיפה
             let tx = player.x, tz = player.z, targetSheepIdx = -1;
             if (currentSector.x === 0 && currentSector.y === 0 && sheep.length > 0) {
                 let bestD = Infinity;
@@ -1276,7 +1294,6 @@ function updateGame(dt) {
                 });
             }
 
-            // הרתעה ממדורה
             if (currentSector.x === 0 && currentSector.y === 0 && campfireFuel > 10) {
                 const safeR = 4.5 + (campfireFuel / 100) * 6.5;
                 if (Math.hypot(w.x, w.z) < safeR) {
@@ -1294,7 +1311,6 @@ function updateGame(dt) {
             w.mesh.position.set(w.x, 0, w.z);
             w.mesh.rotation.y = -moveA + Math.PI / 2;
 
-            // נשיכת שחקן
             if (distP < 1.6 && player.hurtTimer <= 0) {
                 const dmg = Math.max(6, (w.isAlpha ? 24 : 15) - player.armorLevel * 4);
                 player.hp = Math.max(0, player.hp - dmg);
@@ -1304,7 +1320,6 @@ function updateGame(dt) {
                 if (player.hp <= 0) { endGame('נטרפת על ידי הזאבים ביער!'); return; }
             }
 
-            // טריפת כבשה
             if (targetSheepIdx !== -1 && Math.hypot(tx - w.x, tz - w.z) < 1.6) {
                 playSound('baa');
                 const eaten = sheep.splice(targetSheepIdx, 1)[0];
@@ -1346,14 +1361,13 @@ function updateHUD() {
 
 function endGame(reason) {
     gameRunning = false;
-    document.exitPointerLock();
+    if (document.pointerLockElement) document.exitPointerLock();
     document.getElementById('gameOverTitle').innerText = reason;
     document.getElementById('finalScore').innerText =
         `שרדת ${day - 1} לילות והצלת ${rescuedCount} כבשים אבודות!`;
     document.getElementById('gameOver').style.display = 'block';
 }
 
-// לולאה ראשית
 let lastTime = performance.now();
 function animate(now) {
     requestAnimationFrame(animate);
