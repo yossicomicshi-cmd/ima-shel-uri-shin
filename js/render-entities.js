@@ -364,4 +364,96 @@ function drawMinimap() {
             }
             ctx.fillRect(gx + 1, gy + 1, cell - 2, cell - 2);
 
-            if (sx === currentSector.x && sy === currentSector.y
+            if (sx === currentSector.x && sy === currentSector.y) {
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(gx + 1, gy + 1, cell - 2, cell - 2);
+            }
+        }
+    }
+
+    ctx.restore();
+}
+
+function draw() {
+    const sec = getCurrentSector();
+
+    ctx.save();
+    if (screenShake.timer > 0) {
+        const dx = (Math.random() - 0.5) * screenShake.intensity;
+        const dy = (Math.random() - 0.5) * screenShake.intensity;
+        ctx.translate(dx, dy);
+    }
+
+    drawGround(sec);
+
+    if (currentSector.x === 0 && currentSector.y === 0) {
+        drawBarn();
+        drawMerchant();
+        drawCampfire();
+    }
+
+    for (let c of sec.chests) drawChest(c);
+    for (let tr of sec.traps) drawTrap(tr);
+    for (let f of sec.fences) drawFence(f);
+    for (let tr of sec.torches) drawTorch(tr);
+    for (let r of sec.rocks) drawRock(r);
+
+    for (let ls of sec.lostSheep) drawSheep(ls, false);
+    if (currentSector.x === 0 && currentSector.y === 0) {
+        for (let s of sheep) drawSheep(s, false);
+    }
+    for (let fs of followingSheep) drawSheep(fs, true);
+
+    for (let sn of sec.snakes) drawSnake(sn);
+    for (let w of sec.wolves) drawWolf(w);
+    drawPlayer();
+
+    for (let t of sec.trees) drawTree(t);
+
+    drawLighting(sec);
+
+    for (let p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / 35);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = 'bold 14px Segoe UI';
+    ctx.textAlign = 'center';
+    for (let ft of floatingTexts) {
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+    }
+
+    ctx.restore();
+
+    drawMinimap();
+
+    if (nightBanner.timer > 0) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, nightBanner.timer / 30);
+        ctx.fillStyle = 'rgba(10, 10, 14, 0.82)';
+        ctx.beginPath();
+        ctx.roundRect(canvas.width / 2 - 220, 72, 440, 56, 12);
+        ctx.fill();
+        ctx.strokeStyle = nightBanner.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = nightBanner.color;
+        ctx.font = 'bold 20px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(nightBanner.text, canvas.width / 2, 97);
+
+        ctx.fillStyle = '#ecf0f1';
+        ctx.font = '13px Segoe UI';
+        ctx.fillText(nightBanner.subtext, canvas.width / 2, 118);
+        ctx.restore();
+    }
+}

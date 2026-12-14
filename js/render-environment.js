@@ -226,4 +226,223 @@ function drawCampfire() {
     ctx.moveTo(12, -6); ctx.lineTo(-12, 6);
     ctx.stroke();
 
-    if (campfireFuel > 0
+    if (campfireFuel > 0) {
+        const scale = 0.4 + (campfireFuel / 100) * 0.85;
+        const flicker = Math.sin(frameCount * 0.25) * 3;
+        const flicker2 = Math.cos(frameCount * 0.3) * 2.5;
+
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        ctx.fillStyle = 'rgba(255, 87, 34, 0.88)';
+        ctx.beginPath();
+        ctx.moveTo(-13, 3);
+        ctx.quadraticCurveTo(-15, -16, flicker, -30);
+        ctx.quadraticCurveTo(15, -16, 13, 3);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 193, 7, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo(-8, 3);
+        ctx.quadraticCurveTo(-9, -10, flicker2, -21);
+        ctx.quadraticCurveTo(9, -10, 8, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff9c4';
+        ctx.beginPath();
+        ctx.arc(0, -4, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    } else {
+        ctx.fillStyle = '#95a5a6';
+        ctx.font = '12px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('האש כבתה (לחץ E עם 2 עצים)', 0, -18);
+    }
+
+    ctx.restore();
+}
+
+function drawFence(f) {
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    drawShadow(0, 8, 16, 5);
+
+    if (f.type === 'stone') {
+        ctx.fillStyle = '#7f8c8d';
+        ctx.fillRect(-16, -12, 32, 18);
+        ctx.strokeStyle = '#2c3e50';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(-16, -12, 32, 18);
+        ctx.beginPath();
+        ctx.moveTo(-16, -3); ctx.lineTo(16, -3);
+        ctx.moveTo(0, -12); ctx.lineTo(0, -3);
+        ctx.moveTo(-8, -3); ctx.lineTo(-8, 6);
+        ctx.moveTo(8, -3); ctx.lineTo(8, 6);
+        ctx.stroke();
+    } else {
+        ctx.fillStyle = '#a0522d';
+        ctx.fillRect(-15, -7, 30, 5);
+        ctx.fillRect(-15, 0, 30, 5);
+
+        ctx.fillStyle = '#6d381a';
+        ctx.fillRect(-13, -13, 6, 22);
+        ctx.fillRect(7, -13, 6, 22);
+    }
+
+    if (f.hp < f.maxHp) {
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(-14, -20, 28, 4);
+        ctx.fillStyle = f.type === 'stone' ? '#ecf0f1' : '#f1c40f';
+        ctx.fillRect(-14, -20, 28 * (f.hp / f.maxHp), 4);
+    }
+
+    ctx.restore();
+}
+
+function drawTrap(tr) {
+    ctx.save();
+    ctx.translate(tr.x, tr.y);
+
+    ctx.strokeStyle = '#7f8c8d';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = tr.triggeredAnim > 0 ? '#e74c3c' : '#bdc3c7';
+    for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 12, Math.sin(a) * 12);
+        ctx.lineTo(Math.cos(a + 0.2) * 5, Math.sin(a + 0.2) * 5);
+        ctx.lineTo(Math.cos(a - 0.2) * 5, Math.sin(a - 0.2) * 5);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+function drawTorch(tr) {
+    ctx.save();
+    ctx.translate(tr.x, tr.y);
+    drawShadow(0, 6, 8, 4);
+
+    ctx.fillStyle = '#5d4037';
+    ctx.fillRect(-2.5, -14, 5, 20);
+
+    const flicker = Math.sin(frameCount * 0.3 + tr.x) * 1.8;
+    ctx.fillStyle = '#ff5722';
+    ctx.beginPath();
+    ctx.arc(flicker * 0.4, -17, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffeb3b';
+    ctx.beginPath();
+    ctx.arc(flicker * 0.2, -16, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawBarn() {
+    ctx.save();
+    ctx.translate(homeBarn.x, homeBarn.y);
+    drawShadow(0, 32, 52, 16);
+
+    ctx.fillStyle = '#922b21';
+    ctx.fillRect(-40, -15, 80, 46);
+
+    ctx.fillStyle = '#641e16';
+    ctx.beginPath();
+    ctx.moveTo(-46, -15);
+    ctx.lineTo(0, -45);
+    ctx.lineTo(46, -15);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#f5eef8';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-46, -15);
+    ctx.lineTo(0, -45);
+    ctx.lineTo(46, -15);
+    ctx.stroke();
+
+    ctx.fillStyle = '#4a2311';
+    ctx.fillRect(-16, 3, 32, 28);
+    ctx.strokeStyle = '#f5eef8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-16, 3, 32, 28);
+    ctx.beginPath();
+    ctx.moveTo(-16, 3); ctx.lineTo(16, 31);
+    ctx.moveTo(16, 3); ctx.lineTo(-16, 31);
+    ctx.stroke();
+
+    ctx.fillStyle = '#2c3e50';
+    ctx.fillRect(-8, -28, 16, 12);
+    ctx.strokeRect(-8, -28, 16, 12);
+
+    ctx.restore();
+}
+
+function drawMerchant() {
+    if (isNight) return;
+    ctx.save();
+    ctx.translate(merchantSpot.x, merchantSpot.y);
+    drawShadow(0, 26, 44, 13);
+
+    ctx.fillStyle = '#6e472b';
+    ctx.fillRect(-34, -8, 68, 28);
+    ctx.strokeStyle = '#3e2723';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-34, -8, 68, 28);
+
+    ctx.fillStyle = '#2c3e50';
+    ctx.beginPath();
+    ctx.arc(-20, 22, 9, 0, Math.PI * 2);
+    ctx.arc(20, 22, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    const stripes = ['#c0392b', '#f1c40f', '#c0392b', '#f1c40f', '#c0392b'];
+    const stripeW = 76 / stripes.length;
+    for (let i = 0; i < stripes.length; i++) {
+        ctx.fillStyle = stripes[i];
+        ctx.fillRect(-38 + i * stripeW, -32, stripeW, 14);
+    }
+    ctx.strokeStyle = '#5d4037';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-32, -8); ctx.lineTo(-32, -32);
+    ctx.moveTo(32, -8); ctx.lineTo(32, -32);
+    ctx.stroke();
+
+    ctx.fillStyle = '#8e44ad';
+    ctx.beginPath();
+    ctx.arc(0, -14, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f5cba7';
+    ctx.beginPath();
+    ctx.arc(0, -23, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f1c40f';
+    ctx.beginPath();
+    ctx.moveTo(-9, -26);
+    ctx.lineTo(9, -26);
+    ctx.lineTo(0, -35);
+    ctx.closePath();
+    ctx.fill();
+
+    if (Math.hypot(player.x - merchantSpot.x, player.y - merchantSpot.y) < 75) {
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillRect(-52, -56, 104, 18);
+        ctx.fillStyle = '#f1c40f';
+        ctx.font = 'bold 12px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText('לחץ E למסחר', 0, -43);
+    }
+
+    ctx.restore();
+}
