@@ -1,35 +1,39 @@
 const particles = [];
 const floatingTexts = [];
-const screenShake = { timer: 0, intensity: 0 };
 
-function triggerShake(intensity = 5, duration = 10) {
-    screenShake.intensity = intensity;
-    screenShake.timer = duration;
+function spawnParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 2.8 + 0.6;
+        particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 25 + Math.random() * 15,
+            maxLife: 40,
+            color,
+            size: Math.random() * 3.5 + 2
+        });
+    }
 }
 
-const fireflies = [];
-for (let i = 0; i < 38; i++) {
-    fireflies.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.25 + Math.random() * 0.45
-    });
-}
-
-function addFloatingText(x, y, text, color) {
+function spawnFloatingText(x, y, text, color) {
     floatingTexts.push({ x, y, text, color, life: 55 });
 }
 
-function spawnParticles(x, y, color, count = 8) {
-    for (let i = 0; i < count; i++) {
-        particles.push({
-            x, y,
-            vx: (Math.random() - 0.5) * 4.5,
-            vy: (Math.random() - 0.5) * 4.5 - 1,
-            color,
-            size: 2.5 + Math.random() * 3,
-            life: 25 + Math.random() * 15
-        });
+function updateParticlesAndTexts() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 0.7;
+        ft.life--;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
     }
 }

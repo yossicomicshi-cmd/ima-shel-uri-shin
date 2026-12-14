@@ -12,10 +12,7 @@ function resizeCanvasToFullScreen() {
 }
 resizeCanvasToFullScreen();
 
-// קבועי איזון ומשחק
 const SWORD_MAX_USES = 3;
-const MIN_SECTOR = -3;
-const MAX_SECTOR = 3;
 
 let day = 1;
 let isNight = false;
@@ -34,6 +31,8 @@ let nightEvent = 'normal';
 let lastNightWasSpecial = false;
 let nightBanner = { text: '', subtext: '', color: '#fff', timer: 0 };
 
+const MIN_SECTOR = -3;
+const MAX_SECTOR = 3;
 let currentSector = { x: 0, y: 0 };
 const worldSectors = {};
 

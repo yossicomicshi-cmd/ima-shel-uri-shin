@@ -25,13 +25,13 @@ function updateMerchantUI() {
         swordBtn.innerText = '9 🧶';
         swordBtn.disabled = wool < 9;
     } else if (player.swordLevel === 2) {
-        swordTitle.innerText = '⚔️ שדרוג לחרב זהב';
-        swordDesc.innerText = 'להב מלכותי קטלני (מחסל כל זאב במכה אחת · 3 שימושים)';
-        swordBtn.innerText = '15 🧶';
-        swordBtn.disabled = wool < 15;
+        swordTitle.innerText = '🗡️ שדרוג לחרב זהב';
+        swordDesc.innerText = 'החרב החזקה ביותר (אלפא נופל במכה 1 · 3 שימושים לחרב)';
+        swordBtn.innerText = '16 🧶';
+        swordBtn.disabled = wool < 16;
     } else {
-        swordTitle.innerText = '⚔️ חרב זהב (מקסימום)';
-        swordDesc.innerText = 'השגת את החרב החזקה ביותר במשחק!';
+        swordTitle.innerText = '🗡️ חרב זהב (מקסימום)';
+        swordDesc.innerText = 'הלהב המשודרג ביותר במשחק!';
         swordBtn.innerText = 'נרכש';
         swordBtn.disabled = true;
     }
@@ -43,11 +43,11 @@ function updateMerchantUI() {
         flashBtn.innerText = '8 🧶';
         flashBtn.disabled = wool < 8;
     } else if (player.flashlightLevel === 1) {
-        flashTitle.innerText = '🔦 זרקור עוצמתי (רמה 2)';
-        flashBtn.innerText = '13 🧶';
-        flashBtn.disabled = wool < 13;
+        flashTitle.innerText = '🔦 זרקור ציד (רמה 2)';
+        flashBtn.innerText = '14 🧶';
+        flashBtn.disabled = wool < 14;
     } else {
-        flashTitle.innerText = '🔦 זרקור עוצמתי (מקסימום)';
+        flashTitle.innerText = '🔦 זרקור ציד (מקסימום)';
         flashBtn.innerText = 'נרכש';
         flashBtn.disabled = true;
     }
@@ -60,8 +60,8 @@ function updateMerchantUI() {
         bootsBtn.disabled = wool < 7;
     } else if (player.bootsLevel === 1) {
         bootsTitle.innerText = '👢 מגפי רוח (רמה 2)';
-        bootsBtn.innerText = '12 🧶';
-        bootsBtn.disabled = wool < 12;
+        bootsBtn.innerText = '13 🧶';
+        bootsBtn.disabled = wool < 13;
     } else {
         bootsTitle.innerText = '👢 מגפי רוח (מקסימום)';
         bootsBtn.innerText = 'נרכש';
@@ -76,9 +76,8 @@ function sellStones() {
     if (stone >= 5) {
         stone -= 5;
         wool += 2;
-        playSound('trade');
-        spawnParticles(merchantSpot.x, merchantSpot.y, '#3498db', 12);
-        addFloatingText(merchantSpot.x, merchantSpot.y - 35, '+2 🧶 צמר!', '#f8c291');
+        playSound('buy');
+        spawnFloatingText(merchantSpot.x, merchantSpot.y - 40, '+2 🧶 צמר!', '#f8c291');
         updateMerchantUI();
     }
 }
@@ -89,356 +88,335 @@ function buyUpgrade(type) {
             wool -= 9;
             player.swordLevel = 2;
             player.swordUses = SWORD_MAX_USES;
-            playSound('trade');
-            spawnParticles(player.x, player.y, '#bdc3c7', 16);
-            addFloatingText(player.x, player.y - 30, '⚔️ שודרג לחרב אבן!', '#ecf0f1');
-        } else if (player.swordLevel === 2 && wool >= 15) {
-            wool -= 15;
+            playSound('buy');
+            spawnFloatingText(player.x, player.y - 30, '⚔️ חרב אבן מוכנה!', '#bdc3c7');
+        } else if (player.swordLevel === 2 && wool >= 16) {
+            wool -= 16;
             player.swordLevel = 3;
             player.swordUses = SWORD_MAX_USES;
-            playSound('trade');
-            spawnParticles(player.x, player.y, '#f1c40f', 20);
-            addFloatingText(player.x, player.y - 30, '⚔️ שודרג לחרב זהב!', '#f1c40f');
+            playSound('buy');
+            spawnFloatingText(player.x, player.y - 30, '🗡️ חרב זהב מוכנה!', '#f1c40f');
         }
     } else if (type === 'flashlight') {
         if (player.flashlightLevel === 0 && wool >= 8) {
             wool -= 8;
             player.flashlightLevel = 1;
-            playSound('trade');
-            addFloatingText(player.x, player.y - 30, '🔦 פנס שודרג!', '#ffeaa7');
-        } else if (player.flashlightLevel === 1 && wool >= 13) {
-            wool -= 13;
+            playSound('buy');
+            spawnFloatingText(player.x, player.y - 30, '🔦 פנס שודרג!', '#f1c40f');
+        } else if (player.flashlightLevel === 1 && wool >= 14) {
+            wool -= 14;
             player.flashlightLevel = 2;
-            playSound('trade');
-            addFloatingText(player.x, player.y - 30, '🔦 זרקור מקסימלי!', '#ffeaa7');
+            playSound('buy');
+            spawnFloatingText(player.x, player.y - 30, '🔦 זרקור ציד!', '#f1c40f');
         }
     } else if (type === 'boots') {
         if (player.bootsLevel === 0 && wool >= 7) {
             wool -= 7;
             player.bootsLevel = 1;
             player.speed = 4.15;
-            playSound('trade');
-            addFloatingText(player.x, player.y - 30, '👢 מהירות +15%!', '#74b9ff');
-        } else if (player.bootsLevel === 1 && wool >= 12) {
-            wool -= 12;
+            playSound('buy');
+            spawnFloatingText(player.x, player.y - 30, '👢 מהירות עלתה!', '#2ecc71');
+        } else if (player.bootsLevel === 1 && wool >= 13) {
+            wool -= 13;
             player.bootsLevel = 2;
             player.speed = 4.7;
-            playSound('trade');
-            addFloatingText(player.x, player.y - 30, '👢 מהירות +30%!', '#74b9ff');
+            playSound('buy');
+            spawnFloatingText(player.x, player.y - 30, '👢 מהירות שיא!', '#2ecc71');
         }
     } else if (type === 'potion') {
         if (wool >= 4 && player.hp < player.maxHp) {
             wool -= 4;
             player.hp = Math.min(player.maxHp, player.hp + 40);
-            playSound('heal');
-            spawnParticles(player.x, player.y, '#2ecc71', 15);
-            addFloatingText(player.x, player.y - 30, '+40 ❤️ חיים!', '#2ecc71');
+            playSound('eat');
+            spawnFloatingText(player.x, player.y - 30, '+40 ❤️ חיים!', '#2ecc71');
         }
     }
     updateMerchantUI();
 }
 
-function handleAction() {
-    if (!gameRunning || isShopOpen) return;
-    const sec = getCurrentSector();
-    let hitSomething = false;
-
-    for (let i = sec.trees.length - 1; i >= 0; i--) {
-        let t = sec.trees[i];
-        let dist = Math.hypot(player.x - t.x, player.y - t.y);
-        if (dist < 52) {
-            t.hp--;
-            t.hitShake = 8;
-            hitSomething = true;
-            spawnParticles(t.x, t.y - 10, '#8d5524', 6);
-            if (t.hp <= 0) {
-                wood += 5;
-                playSound('treeFall');
-                spawnParticles(t.x, t.y - 15, '#27ae60', 14);
-                addFloatingText(t.x, t.y - 25, '+5 🪵', '#2ecc71');
-                sec.trees.splice(i, 1);
-            } else {
-                playSound('chop');
-                addFloatingText(t.x, t.y - 20, 'קראק!', '#e67e22');
-            }
-            break;
-        }
-    }
-
-    if (!hitSomething) {
-        for (let i = sec.rocks.length - 1; i >= 0; i--) {
-            let r = sec.rocks[i];
-            let dist = Math.hypot(player.x - r.x, player.y - r.y);
-            if (dist < 48) {
-                r.hp--;
-                r.hitShake = 8;
-                hitSomething = true;
-                spawnParticles(r.x, r.y - 5, '#95a5a6', 6);
-                if (r.hp <= 0) {
-                    stone += 4;
-                    playSound('mine');
-                    spawnParticles(r.x, r.y - 10, '#bdc3c7', 14);
-                    addFloatingText(r.x, r.y - 25, '+4 🪨', '#ecf0f1');
-                    sec.rocks.splice(i, 1);
-                } else {
-                    playSound('mine');
-                    addFloatingText(r.x, r.y - 20, 'קלינג!', '#bdc3c7');
-                }
-                break;
-            }
-        }
-    }
-
-    if (!hitSomething) {
-        for (let i = sec.fences.length - 1; i >= 0; i--) {
-            let f = sec.fences[i];
-            if (Math.hypot(player.x - f.x, player.y - f.y) < 38) {
-                if (f.type === 'stone') {
-                    stone += 2;
-                    addFloatingText(f.x, f.y - 15, '+2 🪨 פורק', '#bdc3c7');
-                } else {
-                    wood += 2;
-                    addFloatingText(f.x, f.y - 15, '+2 🪵 פורק', '#f39c12');
-                }
-                playSound('chop');
-                sec.fences.splice(i, 1);
-                break;
-            }
-        }
-    }
-}
-
-function handleInteract() {
-    if (!gameRunning) return;
-    if (isShopOpen) {
-        closeMerchantShop();
-        return;
-    }
-
-    const sec = getCurrentSector();
-
-    if (currentSector.x === 0 && currentSector.y === 0) {
-        if (!isNight && Math.hypot(player.x - merchantSpot.x, player.y - merchantSpot.y) < 68) {
-            openMerchantShop();
-            return;
-        }
-        if (Math.hypot(player.x - homeCampfire.x, player.y - homeCampfire.y) < 65) {
-            if (wood >= 2 && campfireFuel < 100) {
-                wood -= 2;
-                campfireFuel = Math.min(100, campfireFuel + 35);
-                playSound('fire');
-                spawnParticles(homeCampfire.x, homeCampfire.y - 10, '#ff9f43', 12);
-                addFloatingText(homeCampfire.x, homeCampfire.y - 30, '🔥 המדורה התעצמה!', '#ff9f43');
-            } else if (campfireFuel >= 100) {
-                addFloatingText(homeCampfire.x, homeCampfire.y - 30, 'המדורה בוערת בשיא!', '#f1c40f');
-            } else {
-                addFloatingText(player.x, player.y - 25, 'צריך 2 עצים למדורה!', '#e74c3c');
-            }
-            return;
-        }
-    }
-
-    for (let c of sec.chests) {
-        if (!c.opened && Math.hypot(player.x - c.x, player.y - c.y) < 48) {
-            c.opened = true;
-            playSound('chest');
-            if (c.isRare) {
-                player.armorLevel = Math.min(2, player.armorLevel + 1);
-                player.hp = Math.min(player.maxHp, player.hp + 30);
-                wool += 4;
-                stone += 4;
-                spawnParticles(c.x, c.y, '#f1c40f', 22);
-                addFloatingText(c.x, c.y - 30, '✨ תיבה נדירה! שריון +4 🧶 +4 🪨', '#f1c40f');
-            } else {
-                const bonusWood = 6 + Math.floor(Math.random() * 5);
-                const bonusStone = 3 + Math.floor(Math.random() * 4);
-                const bonusWool = 2 + Math.floor(Math.random() * 3);
-                wood += bonusWood;
-                stone += bonusStone;
-                wool += bonusWool;
-                spawnParticles(c.x, c.y, '#e67e22', 16);
-                addFloatingText(c.x, c.y - 30, `📦 +${bonusWood} 🪵 +${bonusStone} 🪨 +${bonusWool} 🧶`, '#2ecc71');
-            }
-            return;
-        }
-    }
-
-    addFloatingText(player.x, player.y - 25, 'אין כאן תיבה או מדורה', '#aaa');
-}
-
-function handleBuildFence() {
-    if (!gameRunning || isShopOpen) return;
-    if (wood >= 3) {
-        const sec = getCurrentSector();
-        const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-        const fx = player.x + Math.cos(angle) * 34;
-        const fy = player.y + Math.sin(angle) * 34;
-        if (isPointInLake(sec, fx, fy, 10)) {
-            addFloatingText(player.x, player.y - 25, 'אי אפשר לבנות במים!', '#3498db');
-            return;
-        }
-        wood -= 3;
-        sec.fences.push({ x: fx, y: fy, hp: 100, maxHp: 100, type: 'wood' });
-        playSound('build');
-        spawnParticles(fx, fy, '#d35400', 8);
-        addFloatingText(fx, fy - 15, 'גדר עץ נבנתה!', '#f1c40f');
-    } else {
-        addFloatingText(player.x, player.y - 25, 'אין מספיק עצים (צריך 3)!', '#e74c3c');
-    }
-}
-
-function handleBuildStoneFence() {
-    if (!gameRunning || isShopOpen) return;
-    if (stone >= 3) {
-        const sec = getCurrentSector();
-        const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-        const fx = player.x + Math.cos(angle) * 34;
-        const fy = player.y + Math.sin(angle) * 34;
-        if (isPointInLake(sec, fx, fy, 10)) {
-            addFloatingText(player.x, player.y - 25, 'אי אפשר לבנות במים!', '#3498db');
-            return;
-        }
-        stone -= 3;
-        sec.fences.push({ x: fx, y: fy, hp: 280, maxHp: 280, type: 'stone' });
-        playSound('build');
-        spawnParticles(fx, fy, '#95a5a6', 10);
-        addFloatingText(fx, fy - 15, '🧱 חומת אבן נבנתה!', '#ecf0f1');
-    } else {
-        addFloatingText(player.x, player.y - 25, 'אין מספיק אבנים (צריך 3 🪨)!', '#e74c3c');
-    }
-}
-
-function handleBuildTrap() {
-    if (!gameRunning || isShopOpen) return;
-    if (stone >= 3 && wood >= 2) {
-        const sec = getCurrentSector();
-        const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-        const tx = player.x + Math.cos(angle) * 34;
-        const ty = player.y + Math.sin(angle) * 34;
-        if (isPointInLake(sec, tx, ty, 10)) {
-            addFloatingText(player.x, player.y - 25, 'אי אפשר להניח מלכודת במים!', '#3498db');
-            return;
-        }
-        stone -= 3;
-        wood -= 2;
-        sec.traps.push({ x: tx, y: ty, charges: 2, triggeredAnim: 0 });
-        playSound('build');
-        spawnParticles(tx, ty, '#bdc3c7', 10);
-        addFloatingText(tx, ty - 15, '🪤 מלכודת הוצבה!', '#e67e22');
-    } else {
-        addFloatingText(player.x, player.y - 25, 'צריך 3 🪨 + 2 🪵 למלכודת!', '#e74c3c');
-    }
-}
-
-function handlePlaceTorch() {
-    if (!gameRunning || isShopOpen) return;
-    if (wood >= 5) {
-        const sec = getCurrentSector();
-        if (isPointInLake(sec, player.x, player.y, 8)) {
-            addFloatingText(player.x, player.y - 25, 'אי אפשר להדליק לפיד במים!', '#3498db');
-            return;
-        }
-        wood -= 5;
-        sec.torches.push({ x: player.x, y: player.y, life: 2 });
-        playSound('fire');
-        spawnParticles(player.x, player.y - 10, '#f1c40f', 12);
-        addFloatingText(player.x, player.y - 25, 'לפיד הוצב!', '#f1c40f');
-    } else {
-        addFloatingText(player.x, player.y - 25, 'אין מספיק עצים ללפיד (צריך 5)!', '#e74c3c');
-    }
-}
-
-function handleCraftSword() {
-    if (!gameRunning || isShopOpen) return;
+function craftSword() {
     if (player.swordUses > 0) {
-        addFloatingText(player.x, player.y - 25, `יש לך חרב ${getSwordTierName()} (${player.swordUses}/${SWORD_MAX_USES})!`, '#f1c40f');
+        spawnFloatingText(player.x, player.y - 25, `יש לך חרב (${player.swordUses}/${SWORD_MAX_USES})`, '#f39c12');
         return;
     }
-    if (wood >= 10) {
-        wood -= 10;
-        player.swordUses = SWORD_MAX_USES;
-        playSound('build');
-        spawnParticles(player.x, player.y, '#f1c40f', 14);
-        addFloatingText(player.x, player.y - 25, `⚔️ יצרת חרב ${getSwordTierName()} (${SWORD_MAX_USES} שימושים)!`, '#f1c40f');
-    } else {
-        addFloatingText(player.x, player.y - 25, 'צריך 10 עצים ליצירת חרב!', '#e74c3c');
+    if (wood < 10) {
+        spawnFloatingText(player.x, player.y - 25, 'צריך 10 🪵 ליצירת חרב!', '#e74c3c');
+        return;
     }
+    wood -= 10;
+    player.swordUses = SWORD_MAX_USES;
+    playSound('build');
+    spawnParticles(player.x, player.y, '#d2b48c', 12);
+    spawnFloatingText(player.x, player.y - 30, `⚔️ נוצרה חרב ${getSwordTierName()}! (${SWORD_MAX_USES} שימושים)`, '#f1c40f');
 }
 
-function handleSwordAttack() {
-    if (!gameRunning || isShopOpen) return;
+function swingSword() {
     if (player.swordUses <= 0) {
-        addFloatingText(player.x, player.y - 25, 'אין לך חרב! לחץ C ליצירה (10 עצים)', '#e74c3c');
+        spawnFloatingText(player.x, player.y - 25, 'אין חרב! לחץ C ליצירה (10 🪵)', '#e74c3c');
         return;
     }
     if (player.swingTimer > 0) return;
 
-    const sec = getCurrentSector();
     player.swingTimer = 14;
     player.swingAngle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-    playSound('swing');
+    playSound('sword');
 
-    const dmg = getSwordDamage();
-    const reach = player.swordLevel === 3 ? 85 : (player.swordLevel === 2 ? 78 : 72);
-    let hitAny = false;
+    const sector = getCurrentSectorData();
+    const reach = 64;
+    let hitSomething = false;
 
-    for (let i = sec.wolves.length - 1; i >= 0; i--) {
-        let w = sec.wolves[i];
-        let dist = Math.hypot(w.x - player.x, w.y - player.y);
-        if (dist <= reach) {
-            let angleToWolf = Math.atan2(w.y - player.y, w.x - player.x);
-            let angleDiff = Math.abs(Math.atan2(Math.sin(angleToWolf - player.swingAngle), Math.cos(angleToWolf - player.swingAngle)));
-            if (angleDiff < 1.35 || dist < 38) {
-                w.hp -= dmg;
-                w.hitFlash = 10;
-                hitAny = true;
-                let pushAngle = Math.atan2(w.y - player.y, w.x - player.x);
-                w.x += Math.cos(pushAngle) * 28;
-                w.y += Math.sin(pushAngle) * 28;
+    for (let i = sector.wolves.length - 1; i >= 0; i--) {
+        const w = sector.wolves[i];
+        const dx = w.x - player.x;
+        const dy = w.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= reach + w.radius) {
+            const angleToWolf = Math.atan2(dy, dx);
+            let angleDiff = angleToWolf - player.swingAngle;
+            while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+            while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+
+            if (Math.abs(angleDiff) < 1.25) {
+                hitSomething = true;
+                w.hp -= getSwordDamage();
+                w.hurtTimer = 12;
+                w.x += Math.cos(angleToWolf) * 28;
+                w.y += Math.sin(angleToWolf) * 28;
+                playSound('wolfHit');
+                spawnParticles(w.x, w.y, '#e74c3c', 14);
 
                 if (w.hp <= 0) {
-                    playSound('wolfHit');
-                    triggerShake(6, 12);
-                    spawnParticles(w.x, w.y, '#c0392b', 18);
-                    addFloatingText(w.x, w.y - 20, w.isAlpha ? '💥 אלפא הובס!' : '💥 הזאב הובס!', '#ff6b6b');
-                    sec.wolves.splice(i, 1);
+                    const dropWool = w.isAlpha ? 3 : 1;
+                    wool += dropWool;
+                    spawnFloatingText(w.x, w.y - 20, w.isAlpha ? `אלפא חוסל! +${dropWool} 🧶` : '+1 🧶', '#f1c40f');
+                    sector.wolves.splice(i, 1);
                 } else {
-                    playSound('wolfHit');
-                    triggerShake(4, 8);
-                    spawnParticles(w.x, w.y, '#e74c3c', 10);
-                    addFloatingText(w.x, w.y - 20, 'פגיעה באלפא!', '#f39c12');
+                    spawnFloatingText(w.x, w.y - 20, 'פגיעה באלפא!', '#e67e22');
                 }
             }
         }
     }
 
-    for (let i = sec.snakes.length - 1; i >= 0; i--) {
-        let s = sec.snakes[i];
-        let dist = Math.hypot(s.x - player.x, s.y - player.y);
-        if (dist <= reach) {
-            s.hp -= dmg;
-            s.hitFlash = 10;
-            hitAny = true;
-            if (s.hp <= 0) {
+    for (let i = sector.snakes.length - 1; i >= 0; i--) {
+        const sn = sector.snakes[i];
+        const dx = sn.x - player.x;
+        const dy = sn.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= reach + sn.radius) {
+            const angleToSnake = Math.atan2(dy, dx);
+            let angleDiff = angleToSnake - player.swingAngle;
+            while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+            while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+
+            if (Math.abs(angleDiff) < 1.25) {
+                hitSomething = true;
+                sn.hp -= getSwordDamage();
+                sn.hurtTimer = 12;
+                sn.x += Math.cos(angleToSnake) * 24;
+                sn.y += Math.sin(angleToSnake) * 24;
                 playSound('wolfHit');
-                triggerShake(4, 8);
-                spawnParticles(s.x, s.y, '#2ecc71', 14);
-                addFloatingText(s.x, s.y - 20, '🐍 הנחש חוסל!', '#2ecc71');
-                sec.snakes.splice(i, 1);
-            } else {
-                playSound('wolfHit');
-                spawnParticles(s.x, s.y, '#a3cb38', 8);
-                addFloatingText(s.x, s.y - 20, 'פגיעה בנחש!', '#f1c40f');
+                spawnParticles(sn.x, sn.y, '#2ecc71', 12);
+
+                if (sn.hp <= 0) {
+                    if (sn.chestRef) sn.chestRef.guarded = false;
+                    spawnFloatingText(sn.x, sn.y - 20, '🐍 הנחש חוסל! התיבה פנויה', '#2ecc71');
+                    sector.snakes.splice(i, 1);
+                } else {
+                    spawnFloatingText(sn.x, sn.y - 20, 'פגיעה בנחש!', '#f1c40f');
+                }
             }
         }
     }
 
-    if (hitAny) {
+    if (hitSomething) {
         player.swordUses--;
         if (player.swordUses <= 0) {
-            addFloatingText(player.x, player.y - 38, '💥 החרב נשברה! לחץ C לחדשה', '#e67e22');
+            playSound('swordBreak');
+            spawnParticles(player.x, player.y, '#95a5a6', 14);
+            spawnFloatingText(player.x, player.y - 35, '💥 החרב נשברה!', '#e74c3c');
         } else {
-            addFloatingText(player.x, player.y - 38, `נותרו ${player.swordUses} שימושים לחרב`, '#f1c40f');
+            spawnFloatingText(player.x, player.y - 35, `⚔️ נותרו ${player.swordUses} שימושים`, '#ecf0f1');
+        }
+    }
+}
+
+function tryHarvest() {
+    const sector = getCurrentSectorData();
+
+    for (let i = sector.trees.length - 1; i >= 0; i--) {
+        const t = sector.trees[i];
+        if (Math.hypot(player.x - t.x, player.y - t.y) < player.radius + t.radius + 24) {
+            t.hp--;
+            t.shake = 10;
+            playSound('chop');
+            spawnParticles(t.x, t.y, '#8B4513', 6);
+            if (t.hp <= 0) {
+                const gained = 3 + Math.floor(Math.random() * 2);
+                wood += gained;
+                spawnParticles(t.x, t.y, '#2ecc71', 15);
+                spawnFloatingText(t.x, t.y - 20, `+${gained} 🪵`, '#f1c40f');
+                sector.trees.splice(i, 1);
+            }
+            return;
+        }
+    }
+
+    for (let i = sector.rocks.length - 1; i >= 0; i--) {
+        const r = sector.rocks[i];
+        if (Math.hypot(player.x - r.x, player.y - r.y) < player.radius + r.radius + 24) {
+            r.hp--;
+            r.shake = 10;
+            playSound('mine');
+            spawnParticles(r.x, r.y, '#95a5a6', 7);
+            if (r.hp <= 0) {
+                const gained = 2 + Math.floor(Math.random() * 3);
+                stone += gained;
+                spawnParticles(r.x, r.y, '#bdc3c7', 16);
+                spawnFloatingText(r.x, r.y - 20, `+${gained} 🪨`, '#ecf0f1');
+                sector.rocks.splice(i, 1);
+            }
+            return;
+        }
+    }
+}
+
+function buildFence(type) {
+    const sector = getCurrentSectorData();
+    const buildX = player.x + Math.cos(Math.atan2(mouse.y - player.y, mouse.x - player.x)) * 34;
+    const buildY = player.y + Math.sin(Math.atan2(mouse.y - player.y, mouse.x - player.x)) * 34;
+
+    if (sector.fences.some(f => Math.hypot(f.x - buildX, f.y - buildY) < 26)) {
+        spawnFloatingText(player.x, player.y - 25, 'כבר יש גדר כאן', '#e74c3c');
+        return;
+    }
+
+    if (type === 'wood') {
+        if (wood < 3) {
+            spawnFloatingText(player.x, player.y - 25, 'צריך 3 🪵 לגדר עץ', '#e74c3c');
+            return;
+        }
+        wood -= 3;
+        sector.fences.push({ x: buildX, y: buildY, radius: 17, hp: 5, maxHp: 5, type: 'wood' });
+        playSound('build');
+        spawnParticles(buildX, buildY, '#cd853f', 8);
+        spawnFloatingText(buildX, buildY - 15, 'גדר עץ', '#d2b48c');
+    } else if (type === 'stone') {
+        if (stone < 3) {
+            spawnFloatingText(player.x, player.y - 25, 'צריך 3 🪨 לגדר אבן', '#e74c3c');
+            return;
+        }
+        stone -= 3;
+        sector.fences.push({ x: buildX, y: buildY, radius: 18, hp: 14, maxHp: 14, type: 'stone' });
+        playSound('build');
+        spawnParticles(buildX, buildY, '#95a5a6', 10);
+        spawnFloatingText(buildX, buildY - 15, 'גדר אבן!', '#ecf0f1');
+    }
+}
+
+function buildTrap() {
+    if (stone < 3 || wood < 2) {
+        spawnFloatingText(player.x, player.y - 25, 'צריך 3 🪨 + 2 🪵 למלכודת', '#e74c3c');
+        return;
+    }
+    const sector = getCurrentSectorData();
+    if (sector.traps.some(tr => Math.hypot(tr.x - player.x, tr.y - player.y) < 30)) {
+        spawnFloatingText(player.x, player.y - 25, 'כבר יש מלכודת כאן', '#e74c3c');
+        return;
+    }
+    stone -= 3;
+    wood -= 2;
+    sector.traps.push({ x: player.x, y: player.y, radius: 18, triggered: false });
+    playSound('build');
+    spawnParticles(player.x, player.y, '#7f8c8d', 8);
+    spawnFloatingText(player.x, player.y - 18, 'מלכודת קוצים!', '#e67e22');
+}
+
+function placeTorch() {
+    if (wood < 5) {
+        spawnFloatingText(player.x, player.y - 25, 'צריך 5 🪵 ללפיד', '#e74c3c');
+        return;
+    }
+    const sector = getCurrentSectorData();
+    wood -= 5;
+    sector.torches.push({ x: player.x, y: player.y, life: 130 });
+    playSound('fire');
+    spawnParticles(player.x, player.y, '#f39c12', 10);
+    spawnFloatingText(player.x, player.y - 18, 'הוצב לפיד 🔥', '#f1c40f');
+}
+
+function interact() {
+    const sector = getCurrentSectorData();
+
+    if (currentSector.x === 0 && currentSector.y === 0 && isMerchantHere()) {
+        if (Math.hypot(player.x - merchantSpot.x, player.y - merchantSpot.y) < 85) {
+            openMerchantShop();
+            return;
+        }
+    }
+
+    if (currentSector.x === 0 && currentSector.y === 0) {
+        if (Math.hypot(player.x - homeCampfire.x, player.y - homeCampfire.y) < 75) {
+            if (wood >= 2 && campfireFuel < 100) {
+                wood -= 2;
+                campfireFuel = Math.min(100, campfireFuel + 38);
+                playSound('fire');
+                spawnParticles(homeCampfire.x, homeCampfire.y, '#ff6b00', 14);
+                spawnFloatingText(homeCampfire.x, homeCampfire.y - 25, '+38% אש 🔥', '#ff9f1a');
+            } else if (wood < 2) {
+                spawnFloatingText(player.x, player.y - 25, 'צריך 2 🪵 למדורה', '#e74c3c');
+            }
+            return;
+        }
+    }
+
+    for (let bush of sector.berryBushes) {
+        if (bush.hasBerries && Math.hypot(player.x - bush.x, player.y - bush.y) < 55) {
+            if (player.hp >= player.maxHp) {
+                spawnFloatingText(bush.x, bush.y - 22, 'החיים שלך מלאים!', '#2ecc71');
+            } else {
+                bush.hasBerries = false;
+                bush.regrowTimer = 35;
+                player.hp = Math.min(player.maxHp, player.hp + 20);
+                playSound('eat');
+                spawnParticles(bush.x, bush.y, '#e74c3c', 10);
+                spawnFloatingText(player.x, player.y - 28, '+20 ❤️ פירות יער!', '#2ecc71');
+            }
+            return;
+        }
+    }
+
+    for (let chest of sector.chests) {
+        if (!chest.opened && Math.hypot(player.x - chest.x, player.y - chest.y) < 58) {
+            if (chest.guarded) {
+                playSound('snakeHiss');
+                spawnFloatingText(chest.x, chest.y - 28, '🐍 חסל את הנחש השומר קודם!', '#e74c3c');
+                return;
+            }
+            chest.opened = true;
+            playSound('chest');
+            spawnParticles(chest.x, chest.y, '#f1c40f', 18);
+
+            if (chest.lootType === 'armor') {
+                player.armorLevel++;
+                player.maxHp += 25;
+                player.hp = Math.min(player.maxHp, player.hp + 25);
+                spawnFloatingText(chest.x, chest.y - 25, '🛡️ נמצא שריון עור! (+25 חיים והגנה)', '#3498db');
+            } else if (chest.lootType === 'swordUpgrade') {
+                if (player.swordLevel < 3) {
+                    player.swordLevel++;
+                    player.swordUses = SWORD_MAX_USES;
+                    spawnFloatingText(chest.x, chest.y - 25, `⚔️ נמצא שדרוג חרב (${getSwordTierName()})!`, '#f1c40f');
+                } else {
+                    wool += 5;
+                    spawnFloatingText(chest.x, chest.y - 25, '+5 🧶 צמר משובח!', '#f1c40f');
+                }
+            } else {
+                wood += 7;
+                stone += 6;
+                wool += 2;
+                spawnFloatingText(chest.x, chest.y - 25, '+7 🪵 +6 🪨 +2 🧶!', '#2ecc71');
+            }
+            return;
         }
     }
 }
